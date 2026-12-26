@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RAMANI TZ – Kikokotoo cha malipo</title>
 <meta name="description" content="Chagua package ya ramani ya nyumba, ona gharama na malipo ya kuanzia, kisha tuma ombi WhatsApp.">
+<link rel="canonical" href="https://bei.ramanitzacademy.com/">
+<meta property="og:url" content="https://bei.ramanitzacademy.com/">
 <meta property="og:title" content="RAMANI TZ – Kikokotoo cha malipo">
 <meta property="og:description" content="Chagua package ya ramani ya nyumba, ona gharama na malipo ya kuanzia, kisha tuma ombi WhatsApp.">
-<meta name="claude:search" content="Swahili payment calculator for RAMANI TZ house plan packages. Choose a bedroom category and package to see the total price, the 50% initial payment and the balance, then send the order on WhatsApp or copy it. Dark mobile layout with a navy header.">
+<meta name="claude:search" content="Swahili payment calculator for RAMANI TZ house plan packages. Choose a bedroom category and package to see the total price, the 50% initial payment and the balance, then send the order on WhatsApp or copy it. Package details and common questions open on tap. Dark mobile layout with a navy header.">
 <style>
   :root { color-scheme: dark; --bg:#000; --card:#1d1d1d; --line:#363636; --navy:#122646; --green:#10b94f; --muted:#a9a9a9; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -29,11 +31,13 @@
   .segments input:checked + span { background: #2c2c2c; color: #fff; }
   .segments input:focus-visible + span { outline: 2px solid #fff; }
 
-  .packages label { display: flex; align-items: center; gap: 10px; min-height: 32px; cursor: pointer; font-size: 15px; }
+  .row { display: flex; align-items: center; gap: 4px; }
+  .packages label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; font-size: 15px; }
+  .choice { display: flex; flex-wrap: wrap; column-gap: 16px; min-width: 0; }
   .packages input { appearance: none; width: 19px; height: 19px; flex: none; border: 1px solid #505050; border-radius: 50%; margin-left: 2px; cursor: pointer; }
   .packages input:checked { border: 6px solid #fff; background: #000; }
   .packages input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  .price { margin-left: 6px; font-weight: 700; }
+  .price { font-weight: 700; }
 
   .summary { margin-top: 8px; border-block: 1px solid var(--line); padding: 11px 0; }
   .label { font-size: 13px; color: var(--muted); }
@@ -53,22 +57,50 @@
   #status { text-align: center; font-size: 13px; color: var(--green); }
   #status:not(:empty) { margin-top: 8px; }
   textarea { width: 100%; margin-top: 8px; background: #111; color: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px; font: inherit; font-size: 14px; }
+  .row .info { flex: none; display: flex; align-items: center; gap: 4px; width: 68px; min-height: 40px; margin: 0; padding: 0; border: 0; border-radius: 8px; color: #9dbcff; font-size: 11.5px; line-height: 1.15; text-align: left; }
+  .info svg { flex: none; }
+  .panel { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .25s ease, visibility .25s; }
+  .panel > div { overflow: hidden; min-height: 0; }
+  .panel.open { grid-template-rows: 1fr; visibility: visible; }
+  .detail { background: #262626; border-radius: 12px; padding: 10px 12px; margin: 2px 0 8px; font-size: 13.5px; line-height: 1.45; }
+  .detail ul, .detail ol { padding-left: 18px; }
+  .detail li { margin-bottom: 3px; }
+  .detail p { margin-top: 6px; }
+  .drawings { padding-top: 8px; }
+  button.toggle { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin: 6px 0 0; padding: 8px 12px; border-radius: 12px; text-align: left; font-size: 13.5px; font-weight: 600; }
+  .toggle::after { content: "+"; font-size: 18px; font-weight: 400; }
+  .toggle[aria-expanded="true"]::after { content: "−"; }
+  .extras { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 6px; }
+  .extras h3 { font-size: 14px; margin: 10px 0 2px; }
+  @media (prefers-reduced-motion: reduce) { .panel { transition: none; } }
   [hidden] { display: none; }
 </style>
 </head>
 <body>
+<template id="drawings">
+  <ol>
+    <li><b>Site Plan:</b> mipaka ya kiwanja, nafasi ya jengo, umbali kutoka mipaka pande zote nne, ukubwa wa kiwanja, eneo linalojengwa, na mahali pa septic tank na mifumo ya maji.</li>
+    <li><b>Foundation Plan:</b> mpangilio wa msingi na vipimo vyake.</li>
+    <li><b>Floor Plan:</b> mpangilio wa vyumba, vipimo, milango na madirisha.</li>
+    <li><b>Roof Plan:</b> mpangilio wa paa, miteremko, mwelekeo wa maji na mipaka ya paa.</li>
+    <li><b>Sections:</b> urefu wa jengo, viwango vya kuta, linta na urefu wa muundo wa paa.</li>
+    <li><b>Elevations:</b> michoro ya 2D ya pande nne za nje za jengo.</li>
+    <li><b>Septic Tank &amp; Soakaway Pit:</b> michoro ya kina ya mfumo wa maji taka.</li>
+    <li><b>Picha za 3D:</b> zinaonyesha jinsi jengo linavyotarajiwa kuonekana likikamilika.</li>
+  </ol>
+</template>
 <main>
   <header>
     <h1>RAMANI TZ</h1>
     <p>Kikokotoo cha malipo</p>
-    <a class="share" id="share" aria-label="Shiriki kikokotoo hiki WhatsApp" title="Shiriki WhatsApp" hidden>
+    <a class="share" id="share" aria-label="Shiriki kikokotoo hiki WhatsApp" title="Shiriki WhatsApp" rel="noopener">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>
     </a>
   </header>
 
   <fieldset>
-    <legend class="sr">Idadi ya vyumba</legend>
-    <h2 aria-hidden="true">Idadi ya vyumba</h2>
+    <legend class="sr">Idadi ya vyumba (nyumba ya chini)</legend>
+    <h2 aria-hidden="true">Idadi ya vyumba (nyumba ya chini)</h2>
     <div class="segments">
       <label><input type="radio" name="rooms" id="rooms-small" value="small"><span>Vyumba 1–2</span></label>
       <label><input type="radio" name="rooms" id="rooms-large" value="large" checked><span>Vyumba 3–5</span></label>
@@ -79,10 +111,63 @@
     <legend class="sr">Chagua package</legend>
     <h2 aria-hidden="true">Chagua package</h2>
     <div class="packages">
-      <label><input type="radio" name="package" id="pkg-hard" value="0" checked><span>Hard Copy</span><span class="price"></span></label>
-      <label><input type="radio" name="package" id="pkg-soft" value="1"><span>Soft Copy</span><span class="price"></span></label>
-      <label><input type="radio" name="package" id="pkg-3d" value="2"><span>Floor Plan + 3D</span><span class="price"></span></label>
-      <label><input type="radio" name="package" id="pkg-plan" value="3"><span>Floor Plan Only</span><span class="price"></span></label>
+      <div class="row">
+        <label><input type="radio" name="package" id="pkg-hard" value="0" checked><span class="choice"><span class="name">Hard Copy</span><span class="price"></span></span></label>
+        <button type="button" class="info" aria-expanded="false" aria-controls="about-hard" aria-label="Maelezo zaidi kuhusu Hard Copy"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg><span>Maelezo zaidi</span></button>
+      </div>
+      <div class="panel" id="about-hard"><div><div class="detail">
+        <ul>
+          <li>Michoro kamili ya usanifu wa jengo.</li>
+          <li>Seti tatu za michoro iliyochapishwa na kugongwa muhuri.</li>
+          <li>Nakala za PDF kupitia WhatsApp au barua pepe.</li>
+          <li>Kwa walio nje ya mji, michoro inaweza kutumwa kwa basi.</li>
+          <li>Makadirio ya bure ya idadi ya matofali ya msingi, matofali ya kuta na mabati ya kuezekea.</li>
+          <li>Inakufaa ukijiandaa kuomba kibali cha ujenzi.</li>
+        </ul>
+        <p>Wewe unaambatanisha hati za umiliki wa ardhi au mkataba wa mauziano, kisha unawasilisha ombi kwa mamlaka husika ya eneo lako.</p>
+        <p>Kibali kinatolewa kwa kuzingatia masharti ya mamlaka hiyo. Ada za kibali hazijajumuishwa kwenye bei hii.</p>
+        <button type="button" class="toggle" aria-expanded="false" aria-controls="draw-hard">Michoro kamili inajumuisha nini?</button>
+        <div class="panel" id="draw-hard"><div><div class="drawings"></div></div></div>
+      </div></div></div>
+      <div class="row">
+        <label><input type="radio" name="package" id="pkg-soft" value="1"><span class="choice"><span class="name">Soft Copy</span><span class="price"></span></span></label>
+        <button type="button" class="info" aria-expanded="false" aria-controls="about-soft" aria-label="Maelezo zaidi kuhusu Soft Copy"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg><span>Maelezo zaidi</span></button>
+      </div>
+      <div class="panel" id="about-soft"><div><div class="detail">
+        <ul>
+          <li>Michoro kamili ya usanifu wa jengo katika mfumo wa PDF.</li>
+          <li>Unatumiwa kupitia WhatsApp au barua pepe.</li>
+          <li>Wewe unashughulikia uchapishaji, mihuri inayohitajika na maombi ya kibali cha ujenzi.</li>
+          <li>Inakufaa ukipendelea michoro ya kidijitali.</li>
+        </ul>
+        <button type="button" class="toggle" aria-expanded="false" aria-controls="draw-soft">Michoro kamili inajumuisha nini?</button>
+        <div class="panel" id="draw-soft"><div><div class="drawings"></div></div></div>
+      </div></div></div>
+      <div class="row">
+        <label><input type="radio" name="package" id="pkg-3d" value="2"><span class="choice"><span class="name">Floor Plan + 3D</span><span class="price"></span></span></label>
+        <button type="button" class="info" aria-expanded="false" aria-controls="about-3d" aria-label="Maelezo zaidi kuhusu Floor Plan + 3D"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg><span>Maelezo zaidi</span></button>
+      </div>
+      <div class="panel" id="about-3d"><div><div class="detail">
+        <ul>
+          <li>Mchoro wa mpangilio wa nyumba (floor plan) wenye vipimo.</li>
+          <li>Mpangilio wa vyumba, milango na madirisha.</li>
+          <li>Picha za 3D za mwonekano wa nje wenye uhalisia.</li>
+          <li>Haijumuishi seti kamili ya michoro ya kuombea kibali cha ujenzi.</li>
+        </ul>
+        <p>Kulingana na mradi na eneo, sheria bado inaweza kuhitaji michoro ya ziada ya kitaalamu na vibali.</p>
+      </div></div></div>
+      <div class="row">
+        <label><input type="radio" name="package" id="pkg-plan" value="3"><span class="choice"><span class="name">Floor Plan Only</span><span class="price"></span></span></label>
+        <button type="button" class="info" aria-expanded="false" aria-controls="about-plan" aria-label="Maelezo zaidi kuhusu Floor Plan Only"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg><span>Maelezo zaidi</span></button>
+      </div>
+      <div class="panel" id="about-plan"><div><div class="detail">
+        <ul>
+          <li>Mpangilio wa vyumba wenye vipimo.</li>
+          <li>Milango na madirisha.</li>
+          <li>Haina picha za 3D.</li>
+          <li>Haina seti kamili ya michoro ya kitaalamu.</li>
+        </ul>
+      </div></div></div>
     </div>
   </fieldset>
 
@@ -96,12 +181,28 @@
     </div>
   </section>
 
-  <p class="notice">Kazi itaanza baada ya kupokea malipo ya awali ya 50%.</p>
+  <p class="notice">Unachagua package moja tu kulingana na uwezo na mahitaji yako. Kazi itaanza baada ya kupokea malipo ya awali ya 50%.</p>
 
   <a class="whatsapp" id="send" href="https://wa.me/255679253640" rel="noopener">Tuma Ombi WhatsApp</a>
   <button type="button" id="copy">Nakili ombi</button>
   <p id="status" role="status"></p>
   <textarea id="manual" rows="6" readonly hidden aria-label="Ombi lako"></textarea>
+
+  <section class="extras">
+    <button type="button" class="toggle" aria-expanded="false" aria-controls="extras">Huduma za ziada na maswali ya kawaida</button>
+    <div class="panel" id="extras"><div><div class="detail">
+      <h3>BOQ kamili — 150,000/=</h3>
+      <p>BOQ kamili inaonyesha idadi ya vifaa vya ujenzi, nondo, saruji, mchanga, kokoto, misumari, mbao za kufungia zege (formwork), gharama za ufundi na makadirio ya gharama za ujenzi. Inaweza kusaidia wakati wa kuomba mkopo na kupanga bajeti ya ujenzi.</p>
+      <p>Ni huduma ya hiari, inayolipiwa tofauti na package uliyochagua.</p>
+      <p>Si sawa na makadirio ya bure ya Hard Copy, ambayo yanahusu tu matofali ya msingi, matofali ya kuta na mabati ya kuezekea.</p>
+      <h3>Je, naweza kuongeza package baadaye?</h3>
+      <p>Ndiyo. Unaweza kuanza na package ndogo, kisha baadaye ukalipa tofauti ya bei ili upate michoro iliyobaki.</p>
+      <h3>Je, lazima nilipie package zote?</h3>
+      <p>Hapana. Unachagua package moja tu.</p>
+      <h3>Nitalipa kiasi gani ili kazi ianze?</h3>
+      <p>50% ya bei ya package uliyochagua.</p>
+    </div></div></div>
+  </section>
 </main>
 
 <script>
@@ -131,7 +232,7 @@
       '',
       'Aina ya nyumba: Nyumba ya chini',
       `Idadi ya vyumba: ${rooms.nextElementSibling.textContent.replace('Vyumba ', '')}`,
-      `Package: ${pkg.nextElementSibling.textContent}`,
+      `Package: ${pkg.nextElementSibling.querySelector('.name').textContent}`,
       '',
       `Gharama kamili: Tsh ${money(total)}`,
       `Malipo ya kuanzia (50%): Tsh ${money(initial)}`,
@@ -169,12 +270,14 @@
   });
 
   document.querySelectorAll('input[type=radio]').forEach(el => el.addEventListener('change', update));
-  // Sharing needs the public address, so the icon stays hidden in previews and local files
-  if (location.protocol === 'https:' && !/claude/.test(location.hostname)) {
-    const text = `Kikokotoo cha malipo cha RAMANI TZ: ${location.origin}${location.pathname}`;
-    $('share').href = `https://wa.me/?text=${encodeURIComponent(text)}`;
-    $('share').hidden = false;
-  }
+  const SITE = 'https://bei.ramanitzacademy.com/';
+  $('share').href = `https://wa.me/?text=${encodeURIComponent('Kikokotoo cha malipo cha RAMANI TZ: ' + SITE)}`;
+
+  document.querySelectorAll('.drawings').forEach(el => el.append($('drawings').content.cloneNode(true)));
+  document.querySelectorAll('button[aria-controls]').forEach(btn => btn.addEventListener('click', () => {
+    const open = $(btn.getAttribute('aria-controls')).classList.toggle('open');
+    btn.setAttribute('aria-expanded', open);
+  }));
   update();
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

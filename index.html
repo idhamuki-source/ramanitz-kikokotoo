@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAMANI TZ – Kikokotoo cha malipo</title>
+<meta name="description" content="Chagua package ya ramani ya nyumba, ona gharama na malipo ya kuanzia, kisha tuma ombi WhatsApp.">
+<meta property="og:title" content="RAMANI TZ – Kikokotoo cha malipo">
+<meta property="og:description" content="Chagua package ya ramani ya nyumba, ona gharama na malipo ya kuanzia, kisha tuma ombi WhatsApp.">
+<meta name="claude:search" content="Swahili payment calculator for RAMANI TZ house plan packages. Choose a bedroom category and package to see the total price, the 50% initial payment and the balance, then send the order on WhatsApp or copy it. Dark mobile layout with a navy header.">
+<style>
+  :root { color-scheme: dark; --bg:#000; --card:#1d1d1d; --line:#363636; --navy:#122646; --green:#10b94f; --muted:#a9a9a9; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: #fff; font-family: Roboto, system-ui, -apple-system, "Segoe UI", Arial, sans-serif; line-height: 1.3; }
+  main { max-width: 392px; margin: 8px auto; padding: 11px 15px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; }
+  @media (max-width: 408px) { main { margin: 8px; } }
+  header { position: relative; background: linear-gradient(#0c1a32, var(--navy) 70%); border-radius: 14px; padding: 12px 40px; text-align: center; }
+  h1 { font-size: 22px; color: #e4e4e4; }
+  header p { font-size: 13px; margin-top: 4px; }
+  .share { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; display: grid; place-items: center; color: #fff; border-radius: 50%; }
+  fieldset { border: 0; min-width: 0; }
+  h2 { font-size: 13px; font-weight: 500; margin: 11px 0 6px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  .segments { display: flex; gap: 14px; }
+  .segments label { position: relative; cursor: pointer; }
+  .segments input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .segments span { display: block; padding: 7px 15px; border-radius: 99px; font-size: 14px; font-weight: 500; color: #8c8c8c; }
+  .segments input:checked + span { background: #2c2c2c; color: #fff; }
+  .segments input:focus-visible + span { outline: 2px solid #fff; }
+
+  .packages label { display: flex; align-items: center; gap: 10px; min-height: 32px; cursor: pointer; font-size: 15px; }
+  .packages input { appearance: none; width: 19px; height: 19px; flex: none; border: 1px solid #505050; border-radius: 50%; margin-left: 2px; cursor: pointer; }
+  .packages input:checked { border: 6px solid #fff; background: #000; }
+  .packages input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .price { margin-left: 6px; font-weight: 700; }
+
+  .summary { margin-top: 8px; border-block: 1px solid var(--line); padding: 11px 0; }
+  .label { font-size: 13px; color: var(--muted); }
+  .total { display: block; font-size: 26px; font-weight: 700; margin-top: 4px; }
+  .bar { display: grid; grid-template-columns: 1fr 1fr; height: 11px; margin: 10px 0 9px; border-radius: 99px; overflow: hidden; }
+  .bar i:first-child { background: var(--navy); }
+  .bar i:last-child { background: #a6b8ce; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .split output { display: block; font-size: 21px; font-weight: 700; margin-top: 4px; }
+  #initial { color: var(--green); }
+
+  .notice { font-size: 12.5px; text-align: center; margin: 11px -4px 9px; }
+  .whatsapp { display: block; text-align: center; text-decoration: none; border-radius: 99px; background: #157f40; color: #fff; font-weight: 700; font-size: 15px; padding: 12px; }
+  button { display: block; margin: 6px auto 0; border: 1px solid #505050; border-radius: 99px; background: none; color: #fff; font: inherit; font-size: 13px; padding: 6px 22px; cursor: pointer; }
+  .whatsapp:active, button:active { transform: scale(.99); }
+  a:focus-visible, button:focus-visible { outline: 2px solid #6d9bff; outline-offset: 2px; }
+  #status { text-align: center; font-size: 13px; color: var(--green); }
+  #status:not(:empty) { margin-top: 8px; }
+  textarea { width: 100%; margin-top: 8px; background: #111; color: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px; font: inherit; font-size: 14px; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>RAMANI TZ</h1>
+    <p>Kikokotoo cha malipo</p>
+    <a class="share" id="share" aria-label="Shiriki kikokotoo hiki WhatsApp" title="Shiriki WhatsApp" hidden>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>
+    </a>
+  </header>
+
+  <fieldset>
+    <legend class="sr">Idadi ya vyumba</legend>
+    <h2 aria-hidden="true">Idadi ya vyumba</h2>
+    <div class="segments">
+      <label><input type="radio" name="rooms" id="rooms-small" value="small"><span>Vyumba 1–2</span></label>
+      <label><input type="radio" name="rooms" id="rooms-large" value="large" checked><span>Vyumba 3–5</span></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend class="sr">Chagua package</legend>
+    <h2 aria-hidden="true">Chagua package</h2>
+    <div class="packages">
+      <label><input type="radio" name="package" id="pkg-hard" value="0" checked><span>Hard Copy</span><span class="price"></span></label>
+      <label><input type="radio" name="package" id="pkg-soft" value="1"><span>Soft Copy</span><span class="price"></span></label>
+      <label><input type="radio" name="package" id="pkg-3d" value="2"><span>Floor Plan + 3D</span><span class="price"></span></label>
+      <label><input type="radio" name="package" id="pkg-plan" value="3"><span>Floor Plan Only</span><span class="price"></span></label>
+    </div>
+  </fieldset>
+
+  <section class="summary" aria-live="polite">
+    <p class="label">Gharama kamili ya package</p>
+    <output class="total" id="total"></output>
+    <div class="bar" aria-hidden="true"><i></i><i></i></div>
+    <div class="split">
+      <div><p class="label">Malipo ya kuanzia (50%)</p><output id="initial"></output></div>
+      <div><p class="label">Salio (50%)</p><output id="balance"></output></div>
+    </div>
+  </section>
+
+  <p class="notice">Kazi itaanza baada ya kupokea malipo ya awali ya 50%.</p>
+
+  <a class="whatsapp" id="send" href="https://wa.me/255679253640" rel="noopener">Tuma Ombi WhatsApp</a>
+  <button type="button" id="copy">Nakili ombi</button>
+  <p id="status" role="status"></p>
+  <textarea id="manual" rows="6" readonly hidden aria-label="Ombi lako"></textarea>
+</main>
+
+<script>
+  // Order of each list: Hard Copy, Soft Copy, Floor Plan + 3D, Floor Plan Only
+  const PRICES = { small: [350000, 250000, 150000, 50000], large: [450000, 350000, 150000, 50000] };
+  const WHATSAPP = '255679253640';
+  const money = n => n.toLocaleString('en-US') + '/=';
+  const $ = id => document.getElementById(id);
+  const checked = name => document.querySelector(`input[name="${name}"]:checked`);
+  let message = '';
+
+  function update() {
+    const rooms = checked('rooms');
+    const pkg = checked('package');
+    const list = PRICES[rooms.value];
+    document.querySelectorAll('.price').forEach((el, i) => el.textContent = money(list[i]));
+    const total = list[pkg.value];
+    const initial = total / 2;
+    const balance = total - initial;
+    $('total').textContent = money(total);
+    $('initial').textContent = money(initial);
+    $('balance').textContent = money(balance);
+    message = [
+      'Habari RAMANI TZ,',
+      '',
+      'Ninahitaji huduma ya ramani ya nyumba.',
+      '',
+      'Aina ya nyumba: Nyumba ya chini',
+      `Idadi ya vyumba: ${rooms.nextElementSibling.textContent.replace('Vyumba ', '')}`,
+      `Package: ${pkg.nextElementSibling.textContent}`,
+      '',
+      `Gharama kamili: Tsh ${money(total)}`,
+      `Malipo ya kuanzia (50%): Tsh ${money(initial)}`,
+      `Salio (50%): Tsh ${money(balance)}`,
+      '',
+      'Naomba maelekezo ya malipo ili kazi ianze.',
+      '',
+      'Asante.'
+    ].join('\n');
+    $('send').href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`;
+    $('status').textContent = '';
+    $('manual').hidden = true;
+  }
+
+  // For browsers and in-app views without the Clipboard API
+  function legacyCopy(text) {
+    const box = $('manual');
+    box.value = text;
+    box.hidden = false;
+    box.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    if (ok) box.hidden = true;
+    return ok;
+  }
+
+  $('copy').addEventListener('click', async () => {
+    const text = message;
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; }
+    catch (e) { ok = legacyCopy(text); }
+    if (text !== message) return;
+    if (ok) $('manual').hidden = true;
+    $('status').textContent = ok ? 'Ombi limenakiliwa' : 'Imeshindikana kunakili. Bonyeza na ushikilie maandishi hapa chini ili unakili.';
+  });
+
+  document.querySelectorAll('input[type=radio]').forEach(el => el.addEventListener('change', update));
+  // Sharing needs the public address, so the icon stays hidden in previews and local files
+  if (location.protocol === 'https:' && !/claude/.test(location.hostname)) {
+    const text = `Kikokotoo cha malipo cha RAMANI TZ: ${location.origin}${location.pathname}`;
+    $('share').href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    $('share').hidden = false;
+  }
+  update();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
